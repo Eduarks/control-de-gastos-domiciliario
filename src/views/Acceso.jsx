@@ -1,26 +1,33 @@
 import { useState } from 'react'
-import { supabase } from '../lib/nube.js'
+import { entrar } from '../lib/nube.js'
+
+const MENSAJES = {
+  'auth/invalid-credential': 'El correo o la contraseña no son correctos.',
+  'auth/wrong-password': 'El correo o la contraseña no son correctos.',
+  'auth/user-not-found': 'El correo o la contraseña no son correctos.',
+  'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.',
+}
 
 export default function Acceso() {
   const [error, setError] = useState('')
   const [enviando, setEnviando] = useState(false)
 
-  const entrar = async (e) => {
+  const enviar = async (e) => {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
     setEnviando(true)
     setError('')
-    const { error } = await supabase.auth.signInWithPassword({ email: f.get('correo').trim(), password: f.get('clave') })
-    setEnviando(false)
-    if (error)
-      setError(error.code === 'invalid_credentials'
-        ? 'El correo o la contraseña no son correctos.'
-        : 'No se pudo iniciar sesión. Revisa tu conexión e inténtalo de nuevo.')
+    try {
+      await entrar(f.get('correo').trim(), f.get('clave'))
+    } catch (err) {
+      setError(MENSAJES[err.code] ?? 'No se pudo iniciar sesión. Revisa tu conexión e inténtalo de nuevo.')
+      setEnviando(false)
+    }
   }
 
   return (
     <main className="mx-auto max-w-md px-4 py-12 sm:py-20">
-      <form onSubmit={entrar} className="talon">
+      <form onSubmit={enviar} className="talon">
         <h1 className="text-2xl font-bold">Control de Gastos Domiciliario</h1>
         <label className="mt-6 block font-semibold">
           Correo

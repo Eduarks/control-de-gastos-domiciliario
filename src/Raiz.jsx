@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { cargar, guardar, observar } from './lib/almacen.js'
-import { cargarNube, guardarNube, supabase } from './lib/nube.js'
+import { cargarNube, guardarNube, hayNube, observarSesion, salir } from './lib/nube.js'
 import App from './App.jsx'
 import Acceso from './views/Acceso.jsx'
 
@@ -18,7 +18,7 @@ const almacenNube = {
 }
 
 export default function Raiz() {
-  return supabase ? <ConSesion /> : <Local />
+  return hayNube ? <ConSesion /> : <Local />
 }
 
 function Local() {
@@ -28,10 +28,7 @@ function Local() {
 
 function ConSesion() {
   const [usuario, setUsuario] = useState(undefined) // undefined = comprobando
-  useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_evento, sesion) => setUsuario(sesion?.user.id ?? null))
-    return () => data.subscription.unsubscribe()
-  }, [])
+  useEffect(() => observarSesion(setUsuario), [])
   if (usuario === undefined) return <Mensaje>Cargando…</Mensaje>
   if (!usuario) return <Acceso />
   return <Datos key={usuario} />
@@ -54,7 +51,7 @@ function Datos() {
       </Mensaje>
     )
   if (!datos) return <Mensaje>Cargando tus datos…</Mensaje>
-  return <App inicial={datos} almacen={almacenNube} onSalir={() => supabase.auth.signOut({ scope: 'local' })} />
+  return <App inicial={datos} almacen={almacenNube} onSalir={salir} />
 }
 
 const Mensaje = ({ children }) => (

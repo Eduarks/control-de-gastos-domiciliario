@@ -5,3 +5,5 @@ dist
 .claude
 *.tsbuildinfo
 respaldo-gastos-*.json
+*-debug.log
+.firebase

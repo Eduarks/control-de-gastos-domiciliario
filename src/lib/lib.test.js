@@ -3,7 +3,7 @@ import { calcularDetalles, revisarCalculo } from './calculo.js'
 import { DATOS_INICIALES, contextoDePago, normalizarDatos } from './datos.js'
 import { siguienteMes } from './fechas.js'
 import { centavosDesdeTexto } from './formato.js'
-import { aFila, aplicar, desdeFila } from './operaciones.js'
+import { aplicar } from './operaciones.js'
 import { crearRecibo } from './recibo.js'
 
 const { config } = DATOS_INICIALES
@@ -44,11 +44,6 @@ describe('respaldos', () => {
   it('exportar e importar conserva los datos', () => {
     const datos = normalizarDatos({ config, pagos: [pago] }).datos
     expect(normalizarDatos(JSON.parse(JSON.stringify(datos))).datos).toEqual(datos)
-  })
-  it('un pago sobrevive el viaje a la base de datos', () => {
-    const completo = { ...pago, comentarios: 'nota', fechaRegistro: '2026-01-31T10:00:00.000Z' }
-    expect(desdeFila(aFila(completo))).toEqual(completo)
-    expect(aFila({ ...pago, fechaRegistro: 'ayer' }).fecha_registro).toBeNull()
   })
   it('guardar reemplaza el mismo mes y ordena', () => {
     const d = { config, pagos: [pago] }

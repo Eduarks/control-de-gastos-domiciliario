@@ -10,14 +10,3 @@ export function aplicar(datos, op) {
     default: throw new Error(`Operación desconocida: ${op.tipo}`)
   }
 }
-
-const fechaValida = (f) => (f && !Number.isNaN(Date.parse(f)) ? new Date(f).toISOString() : null)
-
-export const aFila = (p) => ({
-  id: p.id, anio: p.anio, mes: p.mes, mes_index: p.mesIndex,
-  comentarios: p.comentarios, fecha_registro: fechaValida(p.fechaRegistro), detalles: p.detalles,
-})
-export const desdeFila = (f) => ({
-  id: f.id, anio: f.anio, mes: f.mes, mesIndex: f.mes_index,
-  comentarios: f.comentarios, fechaRegistro: f.fecha_registro ?? '', detalles: f.detalles,
-})
