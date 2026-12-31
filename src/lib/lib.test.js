@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { calcularDetalles, revisarCalculo } from './calculo.js'
+import { claveDeEnlace } from './clave.js'
 import { DATOS_INICIALES, contextoDePago, normalizarDatos } from './datos.js'
 import { siguienteMes } from './fechas.js'
 import { centavosDesdeTexto } from './formato.js'
@@ -82,4 +83,10 @@ describe('respaldos', () => {
 
 it('entiende montos pegados', () => {
   expect(['S/ 1,234.50', '50,5', '80', '1,234', 'abc'].map(centavosDesdeTexto)).toEqual([123450, 5050, 8000, 123400, null])
+})
+
+it('reconoce el enlace privado', () => {
+  const c = 'aB3_-'.repeat(8)
+  expect(claveDeEnlace(`https://x.app/#clave=${c}`)).toBe(c)
+  expect([`https://x.app/?clave=${c}`, 'https://x.app/', 'https://x.app/#clave=corta'].map(claveDeEnlace)).toEqual([null, null, null])
 })

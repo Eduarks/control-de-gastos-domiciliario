@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { cargar, guardar, observar } from './lib/almacen.js'
-import { cargarNube, guardarNube, hayNube, observarSesion, salir } from './lib/nube.js'
+import { guardarClave, leerClave, tomarClaveDelEnlace } from './lib/clave.js'
+import { cargarNube, guardarNube, hayNube } from './lib/nube.js'
 import App from './App.jsx'
 import Acceso from './views/Acceso.jsx'
 
@@ -18,7 +19,7 @@ const almacenNube = {
 }
 
 export default function Raiz() {
-  return hayNube ? <ConSesion /> : <Local />
+  return hayNube ? <ConEnlace /> : <Local />
 }
 
 function Local() {
@@ -26,20 +27,33 @@ function Local() {
   return <App inicial={inicio.datos} errorInicial={inicio.error} almacen={almacenLocal} />
 }
 
-function ConSesion() {
-  const [usuario, setUsuario] = useState(undefined) // undefined = comprobando
-  useEffect(() => observarSesion(setUsuario), [])
-  if (usuario === undefined) return <Mensaje>Cargando…</Mensaje>
-  if (!usuario) return <Acceso />
-  return <Datos key={usuario} />
+function ConEnlace() {
+  const [clave, setClave] = useState(() => tomarClaveDelEnlace() ?? leerClave())
+  const [rechazada, setRechazada] = useState(false)
+  const usar = useCallback((c) => {
+    guardarClave(c)
+    setRechazada(false)
+    setClave(c)
+  }, [])
+  useEffect(() => {
+    // El enlace abierto en una pestaña donde la aplicación ya estaba cargada.
+    const f = () => {
+      const c = tomarClaveDelEnlace()
+      if (c) usar(c)
+    }
+    window.addEventListener('hashchange', f)
+    return () => window.removeEventListener('hashchange', f)
+  }, [usar])
+  if (!clave || rechazada) return <Acceso rechazada={rechazada} onClave={usar} />
+  return <Datos key={clave} onRechazada={() => setRechazada(true)} />
 }
 
-function Datos() {
+function Datos({ onRechazada }) {
   const [datos, setDatos] = useState(null)
   const [error, setError] = useState(false)
   const intentar = useCallback(() => {
     setError(false)
-    cargarNube().then(setDatos, () => setError(true))
+    cargarNube().then(setDatos, (e) => (e.code === 'permission-denied' ? onRechazada() : setError(true)))
   }, [])
   useEffect(intentar, [intentar])
   // Sin datos reales no se muestra la aplicación, para no guardar encima de ellos.
@@ -51,7 +65,7 @@ function Datos() {
       </Mensaje>
     )
   if (!datos) return <Mensaje>Cargando tus datos…</Mensaje>
-  return <App inicial={datos} almacen={almacenNube} onSalir={salir} />
+  return <App inicial={datos} almacen={almacenNube} enNube />
 }
 
 const Mensaje = ({ children }) => (

@@ -1,9 +1,10 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Cada cuenta solo puede leer y modificar lo que cuelga de su propio identificador.
-    match /hogares/{uid}/{documento=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+    // Acceso por enlace privado: solo quien conoce la clave puede leer o escribir.
+    // Aquí figura únicamente su huella SHA-256, de la que no se puede obtener la clave.
+    match /hogares/{clave}/{documento=**} {
+      allow read, write: if hashing.sha256(clave).toHexString().lower() == '4fc1c434351c3e5e91cbb297098b9a1ff6f0de5e2b055dc7086bbb76df5413a8';
     }
   }
 }

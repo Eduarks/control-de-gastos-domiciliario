@@ -105,7 +105,7 @@ export default function Configuracion({ datos, avisar, ocupado, enNube, onGuarda
         <h3 className="titulo">Copias de seguridad</h3>
         <p className="mt-1 max-w-2xl text-tinta-2">
           {enNube
-            ? 'Tus datos se guardan en tu cuenta. Exporta un respaldo de vez en cuando para tener una copia propia.'
+            ? 'Tus datos se guardan en la nube y se ven en todos los dispositivos donde abras tu enlace privado. Exporta un respaldo de vez en cuando para tener una copia propia.'
             : 'Los datos se guardan solo en este navegador. Exporta un respaldo de vez en cuando, o para llevarlos a otro dispositivo.'}
           {cambiado && ' El respaldo incluye lo último que guardaste, no los cambios pendientes.'}
         </p>

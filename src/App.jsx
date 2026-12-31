@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CircleAlert, CircleCheck, LogOut, Settings } from 'lucide-react'
+import { CircleAlert, CircleCheck, Settings } from 'lucide-react'
 import { aplicar } from './lib/operaciones.js'
 import { tituloDe } from './lib/fechas.js'
 import Modal from './components/Modal.jsx'
@@ -14,7 +14,7 @@ const PESTANAS = [
   ['historial', '📈', 'Historial y Gráficos'],
 ]
 
-export default function App({ inicial, errorInicial, almacen, onSalir }) {
+export default function App({ inicial, errorInicial, almacen, enNube }) {
   const [datos, setDatos] = useState(inicial)
   const [vista, setVista] = useState('registrar')
   const [editandoId, setEditandoId] = useState(null)
@@ -52,7 +52,7 @@ export default function App({ inicial, errorInicial, almacen, onSalir }) {
       setDatos((d) => aplicar(d, op))
       return true
     } catch {
-      avisar(onSalir
+      avisar(enNube
         ? 'No se pudo guardar en la nube. Revisa tu conexión e inténtalo de nuevo.'
         : 'No se pudo guardar: el navegador bloqueó o llenó el almacenamiento. Exporta un respaldo y libera espacio.', true)
       return false
@@ -100,7 +100,6 @@ export default function App({ inicial, errorInicial, almacen, onSalir }) {
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex items-center justify-between gap-4 py-4 sm:py-5">
             <h1 className="text-xl font-bold leading-tight sm:text-3xl">Control de Gastos Domiciliario</h1>
-            <div className="flex gap-1">
             <button
               type="button"
               onClick={() => ir('config')}
@@ -111,12 +110,6 @@ export default function App({ inicial, errorInicial, almacen, onSalir }) {
             >
               <Settings size={24} />
             </button>
-            {onSalir && (
-              <button type="button" onClick={onSalir} aria-label="Cerrar sesión" title="Cerrar sesión" className="rounded-md p-2.5 outline-white hover:bg-white/15">
-                <LogOut size={24} />
-              </button>
-            )}
-            </div>
           </div>
           <nav aria-label="Principal" className="flex gap-1">
             {PESTANAS.map(([id, icono, texto]) => (
@@ -163,7 +156,7 @@ export default function App({ inicial, errorInicial, almacen, onSalir }) {
             onGuardar={(config) => persistir({ tipo: 'config', config })}
             onImportar={importar}
             onSinGuardar={setSinGuardar}
-            enNube={!!onSalir}
+            enNube={enNube}
           />
         )}
       </main>
