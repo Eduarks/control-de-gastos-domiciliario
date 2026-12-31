@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Bricolage Grotesque Variable', system-ui, 'Segoe UI', sans-serif;
+  --color-tinta: #14213d;
+  --color-tinta-2: #55617a;
+  --color-fondo: #e6ecf5;
+  --color-linea: #d0d9e7;
+  --color-azul: #2742c9;
+  --color-azul-osc: #1c319c;
+  --color-sol: #ffc93c;
+  --color-rojo: #b3261e;
+}
+
+@layer base {
+  html { color-scheme: light; scrollbar-gutter: stable; }
+  body { @apply bg-fondo text-tinta font-sans antialiased; }
+  button, select, summary, [role='button'] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-azul); outline-offset: 2px; }
+}
+
+@layer components {
+  .campo { @apply w-full rounded-md border border-[#8a97ae] bg-white px-3 py-2 text-base disabled:bg-fondo disabled:text-tinta-2; }
+  input.campo, select.campo { @apply block h-11; }
+  .boton { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 font-semibold; }
+  .boton-pri { @apply bg-azul text-white hover:bg-azul-osc; }
+  .boton-sec { @apply border border-[#8a97ae] bg-white hover:bg-fondo; }
+  .boton-rojo { @apply bg-rojo text-white hover:brightness-90; }
+  .panel { @apply rounded-lg bg-white p-5 sm:p-6; }
+  .titulo { @apply text-xl font-bold; }
+  .cifra { font-variant-numeric: tabular-nums; }
+
+  /* Recibo: borde inferior troquelado, como el talón de un recibo de servicios. */
+  .talon {
+    @apply bg-white px-5 pt-6 pb-9 sm:px-6;
+    border-top: 6px solid var(--color-tinta);
+    --d: 8px;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--d)) 100%;
+  }
+}
+
+dialog::backdrop { background: rgb(20 33 61 / 0.55); }
+@media (prefers-reduced-motion: no-preference) {
+  .aviso { animation: entrar 0.18s ease-out; }
+  @keyframes entrar { from { transform: translateY(8px); opacity: 0; } }
+}
