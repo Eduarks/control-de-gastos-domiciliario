@@ -1,3 +1,4 @@
+import { explicarAporte } from '../lib/calculo.js'
 import { soles } from '../lib/formato.js'
 
 export function Fila({ nombre, valor, fuerte }) {
@@ -20,15 +21,18 @@ export function Compartidos({ detalles }) {
   )
 }
 
-export function Aportes({ deudas, grande }) {
+export function Aportes({ detalles, grande }) {
   return (
     <ul className="divide-y divide-dashed divide-[#a9b5c9]">
-      {deudas.map((d, i) => (
+      {detalles.deudas.map((d, i) => {
+        const nota = explicarAporte(detalles, d)
+        return (
         <li key={d.id ?? i} className="flex items-baseline justify-between gap-4 py-3">
-          <span className={`min-w-0 break-words ${grande ? 'text-xl' : ''}`}>{d.nombre}</span>
+          <span className={`min-w-0 break-words ${grande ? 'text-xl' : ''}`}>{d.nombre}{nota && <span className="cifra block text-sm text-tinta-2">{nota}</span>}</span>
           <span className={`cifra shrink-0 font-bold ${grande ? 'text-3xl' : 'text-lg'}`}>{soles(d.monto)}</span>
         </li>
-      ))}
+        )
+      })}
     </ul>
   )
 }

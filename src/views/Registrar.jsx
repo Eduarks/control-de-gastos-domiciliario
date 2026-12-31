@@ -76,7 +76,7 @@ export default function Registrar({ datos, pago, onGuardar, onCancelar, avisar, 
               <div key={s.id} className="flex items-center justify-between gap-4 py-3">
                 <label htmlFor={id} className="min-w-0 flex-1 break-words">
                   {s.nombre}
-                  {quien && <span className="block text-sm text-tinta-2">{tipo === 'compartido' ? `Lo adelanta ${quien.nombre}` : `Lo paga ${quien.nombre}`}</span>}
+                  {quien && <span className="block text-sm text-tinta-2">Lo paga {quien.nombre}</span>}
                 </label>
                 <InputMonto id={id} className="w-40 shrink-0" centavos={centavosDe(s)} onChange={(c) => setMontos((m) => ({ ...m, [s.id]: c }))} />
               </div>
@@ -147,7 +147,7 @@ export default function Registrar({ datos, pago, onGuardar, onCancelar, avisar, 
         <div className="talon">
           <h2 className="titulo">Aporte por persona</h2>
           <p className="text-tinta-2">{tituloDe(periodo)}</p>
-          <div className="mt-3"><Aportes deudas={detalles.deudas} /></div>
+          <div className="mt-3"><Aportes detalles={detalles} /></div>
           <dl className="mt-3 space-y-1 border-t-2 border-tinta pt-3">
             <Total nombre="Total compartido" valor={detalles.totalCompartido} />
             <Total nombre="Cuota compartida" valor={detalles.cuotaBaseCompartida} />

@@ -51,20 +51,30 @@ export function revisarCalculo(servicios, participantes) {
     if (s.tipo === 'individual' && !ids.has(s.asignadoAId))
       avisos.push(`${s.nombre} no está asignado a una persona activa: nadie lo pagará.`)
     if (s.tipo === 'compartido' && s.pagadoPorId && !ids.has(s.pagadoPorId))
-      avisos.push(`Quien adelanta ${s.nombre} ya no está activo: no se le descontará a nadie.`)
+      avisos.push(`Quien paga ${s.nombre} ya no está activo: no se le descontará a nadie.`)
   }
-  const dividen = participantes.filter((p) => p.pagaCompartidos).length
-  const compartido = conMonto.filter((s) => s.tipo === 'compartido').reduce((t, s) => t + s.monto, 0)
+  // Con montos por llenar, la parte de cada uno todavía no es la definitiva.
+  if (servicios.some((s) => s.tipo === 'compartido' && !(s.monto > 0))) return avisos
+  const { cuotaBaseCompartida } = calcularDetalles(servicios, participantes)
   for (const p of participantes) {
-    const adelanto = conMonto
-      .filter((s) => s.tipo === 'compartido' && s.pagadoPorId === p.id)
-      .reduce((t, s) => t + s.monto, 0)
-    const propio = conMonto
-      .filter((s) => s.tipo === 'individual' && s.asignadoAId === p.id)
-      .reduce((t, s) => t + s.monto, 0)
-    const saldo = redondear(adelanto - propio - (p.pagaCompartidos && dividen ? compartido / dividen : 0))
-    if (saldo > 0)
-      avisos.push(`${p.nombre} adelantó S/ ${saldo.toFixed(2)} más de lo que le toca. Su aporte queda en cero y ese saldo no se guarda.`)
+    const suma = (lista) => lista.reduce((t, s) => t + s.monto, 0)
+    const suyos = conMonto.filter((s) => s.tipo === 'compartido' && s.pagadoPorId === p.id)
+    const propio = suma(conMonto.filter((s) => s.tipo === 'individual' && s.asignadoAId === p.id))
+    const leToca = redondear(propio + (p.pagaCompartidos ? cuotaBaseCompartida : 0))
+    if (redondear(suma(suyos)) > leToca)
+      avisos.push(`A ${p.nombre} le tocan S/ ${leToca.toFixed(2)} y ya paga ${suyos.map((s) => s.nombre).join(' y ')} (S/ ${suma(suyos).toFixed(2)}). Este mes no debe nada más.`)
   }
   return avisos
+}
+
+/** Explica el aporte de quien ya paga un servicio: "125.07 − 79.90 de Internet". */
+export function explicarAporte(detalles, deuda) {
+  const suyos = detalles.servicios.filter((s) => s.tipo === 'compartido' && s.monto > 0 && deuda.id && s.pagadoPorId === deuda.id)
+  if (!suyos.length) return null
+  const propio = detalles.servicios
+    .filter((s) => s.tipo === 'individual' && s.asignadoAId === deuda.id)
+    .reduce((t, s) => t + s.monto, 0)
+  const divide = detalles.participantes?.find((p) => p.id === deuda.id)?.pagaCompartidos
+  const leToca = redondear((divide ? detalles.cuotaBaseCompartida : 0) + propio)
+  return `${leToca.toFixed(2)} ${suyos.map((s) => `− ${s.monto.toFixed(2)} de ${s.nombre}`).join(' ')}`
 }

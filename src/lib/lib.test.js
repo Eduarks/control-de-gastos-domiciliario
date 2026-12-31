@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calcularDetalles, revisarCalculo } from './calculo.js'
+import { calcularDetalles, explicarAporte, revisarCalculo } from './calculo.js'
 import { claveDeEnlace } from './clave.js'
 import { DATOS_INICIALES, contextoDePago, normalizarDatos } from './datos.js'
 import { siguienteMes } from './fechas.js'
@@ -20,10 +20,20 @@ describe('cálculo mensual', () => {
   it('reproduce la cuota de la especificación', () => {
     expect(calcularDetalles(con([374.91, 0, 0, 0, 0]), config.usuarios).cuotaBaseCompartida).toBe(124.97)
   })
+  it('Jenny paga solo la diferencia entre su tercio y el internet', () => {
+    const d = calcularDetalles(con([132.3, 163, 79.9, 0, 0]), config.usuarios)
+    expect([deuda(d, 'Katty'), deuda(d, 'Eduardo'), deuda(d, 'Jenny')]).toEqual([125.07, 125.07, 45.17])
+    expect(explicarAporte(d, d.deudas[2])).toBe('125.07 − 79.90 de Internet')
+    expect(explicarAporte(d, d.deudas[0])).toBeNull()
+    expect(revisarCalculo(con([132.3, 163, 79.9, 0, 0]), config.usuarios)).toEqual([])
+  })
+  it('no avisa mientras falten montos compartidos', () => {
+    expect(revisarCalculo(con([0, 0, 79.9, 0, 0]), config.usuarios)).toEqual([])
+  })
   it('nunca deja saldos negativos y lo avisa', () => {
-    const s = con([0, 0, 90, 0, 0])
+    const s = con([15, 15, 90, 0, 0])
     expect(deuda(calcularDetalles(s, config.usuarios), 'Jenny')).toBe(0)
-    expect(revisarCalculo(s, config.usuarios)[0]).toContain('60.00')
+    expect(revisarCalculo(s, config.usuarios)[0]).toBe('A Jenny le tocan S/ 40.00 y ya paga Internet (S/ 90.00). Este mes no debe nada más.')
   })
   it('no divide entre cero', () => {
     const d = calcularDetalles(con([50, 0, 0, 0, 0]), [config.usuarios[3]])

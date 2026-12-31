@@ -12,7 +12,7 @@ export const DATOS_INICIALES = {
     servicios: [
       { id: 's1', nombre: 'Agua', activo: true, tipo: 'compartido', suministro: '', valorDefecto: 0, pagadoPorId: '', asignadoAId: '' },
       { id: 's2', nombre: 'Luz', activo: true, tipo: 'compartido', suministro: '', valorDefecto: 0, pagadoPorId: '', asignadoAId: '' },
-      { id: 's3', nombre: 'Internet', activo: true, tipo: 'compartido', suministro: '', valorDefecto: 0, pagadoPorId: 'u3', asignadoAId: '' },
+      { id: 's3', nombre: 'Internet', activo: true, tipo: 'compartido', suministro: '', valorDefecto: 79.9, pagadoPorId: 'u3', asignadoAId: '' },
       { id: 's4', nombre: 'Gas 1 (Eduardo)', activo: true, tipo: 'individual', suministro: '', valorDefecto: 0, pagadoPorId: '', asignadoAId: 'u2' },
       { id: 's5', nombre: 'Gas 2 (Mamá)', activo: true, tipo: 'individual', suministro: '', valorDefecto: 0, pagadoPorId: '', asignadoAId: 'u4' },
     ],

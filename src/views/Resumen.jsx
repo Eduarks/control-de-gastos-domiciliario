@@ -25,7 +25,7 @@ export default function Resumen({ datos, onRegistrar }) {
             <section className="talon">
               <h3 className="titulo">Cuentas claras</h3>
               <p className="text-tinta-2">Lo que debe pagar cada persona este mes</p>
-              <div className="mt-3"><Aportes deudas={d.deudas} grande /></div>
+              <div className="mt-3"><Aportes detalles={d} grande /></div>
             </section>
             <section className="panel">
               <h3 className="titulo mb-2">Desglose de servicios compartidos</h3>
